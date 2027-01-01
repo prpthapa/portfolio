@@ -469,16 +469,19 @@ async function initGitHubRepos() {
       throw new Error(`GitHub API error: ${response.status}`);
     }
     const data = await response.json();
-    repos = data.map((repo) => ({
-      title: repo.name,
-      description: repo.description || 'No description provided.',
-      tech: repo.language ? [repo.language] : [],
-      github: repo.html_url,
-      stars: repo.stargazers_count,
-      forks: repo.forks_count,
-      updatedAt: repo.updated_at,
-      topics: repo.topics || [],
-    }));
+    repos = data
+      .map((repo) => ({
+        title: repo.name,
+        description: repo.description || 'No description provided.',
+        tech: repo.language ? [repo.language] : [],
+        github: repo.html_url,
+        stars: repo.stargazers_count,
+        forks: repo.forks_count,
+        updatedAt: repo.updated_at,
+        topics: repo.topics || [],
+      }))
+      .sort((a, b) => b.stars - a.stars || new Date(b.updatedAt) - new Date(a.updatedAt))
+      .slice(0, 3);
 
     const languages = ['All', ...new Set(repos.flatMap((r) => r.tech))];
     renderFilters(languages);
